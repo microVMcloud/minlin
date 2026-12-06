@@ -373,7 +373,8 @@ disk had 128MB free.
 
 Set `ZOLA_SSH=0` to leave out OpenSSH, bash and the everyday commands, for a
 serve-only blog on a 128M disk. The site then changes only when the disk is
-rebuilt.
+rebuilt. See [apps/zola/README.md](apps/zola/README.md) for writing posts,
+changing the templates, keeping your work and updating Zola.
 
 
 ### oci

@@ -69,8 +69,10 @@ The build takes about 0.3 seconds. Zola deletes the old `/var/www` first,
 so requests made during the build can fail. lighttpd caches file lookups
 briefly, so the index can take a second or two to show a new post.
 
-If the build fails (a typo in the front matter, say), Zola prints the error
-and leaves `/var/www` as it was. Fix the file and run it again. A failed
+If a post's front matter doesn't parse, Zola prints the error, exits with
+status 1 and leaves `/var/www` as it was. Fix the file and run it again. An
+error in a template hasn't been tested and may leave the site empty, so check
+template changes on the host first (see [Changing the look](#changing-the-look)). A failed
 build at boot doesn't stop lighttpd, which serves the last good build.
 
 ## Changing the look
@@ -82,7 +84,7 @@ build at boot doesn't stop lighttpd, which serves the last good build.
 | `/blog/templates/index.html` | the front page with its list of posts |
 | `/blog/templates/page.html` | a single post |
 | `/blog/templates/404.html` | the page for missing URLs |
-| `/blog/static/` | files copied to the site as-is, such as images. `static/img/cat.jpg` is served at `/img/cat.jpg` |
+| `/blog/static/` | files copied to the site as-is, such as images: `static/img/cat.jpg` is served at `/img/cat.jpg`. Create it with `mkdir` first: the disk doesn't have it |
 
 The templates use [Tera](https://keats.github.io/tera/docs/). See Zola's
 [documentation](https://www.getzola.org/documentation/) for what they can
