@@ -53,7 +53,7 @@ Measured under QEMU microvm (`boot-qemu.sh`, `MEM=64`), median of five boots: fr
                                      # (or: python / top / bash / sshd /
                                      #  dropbear / tailscale / lightpanda /
                                      #  node / postgres / redis / caddy /
-                                     #  oci, or ./build-oci.sh <image>)
+                                     #  zola / oci, or ./build-oci.sh <image>)
     HOSTFWD=8080 ./boot-qemu.sh      # then: curl http://localhost:8080/
                                      # (SSHFWD=2222 for ssh -p 2222 root@localhost,
                                      #  PGFWD=5432 for psql -h localhost,
@@ -330,6 +330,50 @@ a full 8MB database took writes and rewrote its AOF. See
     ./build-disk.sh redis
     REDISFWD=6379 ./boot-qemu.sh
     linux-src/redis/*/redis-cli -h localhost -a "$(cat linux-src/redis_password)"
+
+
+### zola
+
+`apps/zola` is a blog. Its Markdown source is in `/blog` on the disk (from
+`rootfs/blog`: a config, four small templates and one post). At boot, a
+`wait` entry runs [Zola](https://www.getzola.org) to build it into
+`/var/www`, and then lighttpd serves the result on port 80, with an Atom feed
+and a 404 page. If the build fails, lighttpd serves the last good build. The
+build downloads Zola's official static musl binary from GitHub and checks its
+SHA-256. Zola is pinned to 0.23.6 because its config format still changes
+between releases. Set `ZOLA_VERSION` and `ZOLA_SHA256` to use another
+version. Each version is kept in `linux-src/zola/<version>/`, so a rebuild
+doesn't download it again. Zola panics at startup unless it finds CA
+certificates, so the host's bundle goes on the disk too. `ZOLA_BASE_URL` sets
+the address used by the feed and sitemap, which defaults to
+`http://localhost:8080`. Pages link by path, so they work at any address.
+
+The disk also runs OpenSSH, set up as in [apps/sshd](apps/sshd/README.md), so
+you can write posts on the VM with `nano` or copy them in with `scp`.
+`SSH_AUTHORIZED_KEYS` names the public key file for root. Without it,
+`/root/.ssh/authorized_keys` is empty, for a platform that adds the key at
+deploy time. Publish posts with
+`zola -r /blog build -o /var/www --force`. While Zola rebuilds the site
+(about 0.3 seconds), requests can fail. lighttpd's stat cache can serve the
+old index for a second or two after that. Posts stay on the disk across
+reboots, but the next `build-disk.sh` replaces `/blog` with `rootfs/blog`, so
+keep your own copy. Run `sync` before killing the VM.
+
+    SSH_AUTHORIZED_KEYS=~/.ssh/id_ed25519.pub ./build-disk.sh zola
+    HOSTFWD=8080 SSHFWD=2222 ./boot-qemu.sh   # then open http://localhost:8080/
+    scp -P 2222 post.md root@localhost:/blog/content/posts/
+    ssh -p 2222 root@localhost zola -r /blog build -o /var/www --force
+
+Tested with Zola 0.23.6, a 49MB binary, under QEMU at the default `MEM=32`.
+Zola built the site in 0.3 seconds during boot, and the first request was
+answered about a second after QEMU started. A post written over ssh and
+rebuilt was listed on the index two seconds later. With the ssh session open,
+`free` reported 15MB available both before and after the rebuild. The 256M
+disk had 128MB free.
+
+Set `ZOLA_SSH=0` to leave out OpenSSH, bash and the everyday commands, for a
+serve-only blog on a 128M disk. The site then changes only when the disk is
+rebuilt.
 
 
 ### oci

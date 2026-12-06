@@ -1,0 +1,9 @@
+# The blog's settings. install.sh replaces base_url with ZOLA_BASE_URL.
+# Templates link with page paths, so only the feed and sitemap use it.
+base_url = "http://localhost:8080"
+title = "minlin blog"
+description = "A blog built by Zola inside a tiny Linux VM."
+compile_sass = false
+build_search_index = false
+generate_feeds = true
+feed_filenames = ["atom.xml"]

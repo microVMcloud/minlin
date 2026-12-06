@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ config.title }}{% endblock %}</title>
+<link rel="alternate" type="application/atom+xml" title="{{ config.title }}" href="/atom.xml">
+<style>
+body { max-width: 40rem; margin: 2rem auto; padding: 0 1rem; font: 1.05rem/1.6 system-ui, sans-serif; color: #222; }
+a { color: #0645ad; }
+header a { color: inherit; text-decoration: none; }
+pre { background: #f4f4f4; padding: 0.75rem; overflow-x: auto; }
+time { color: #666; font-size: 0.9rem; }
+ul.posts { list-style: none; padding: 0; }
+ul.posts li { margin: 0.5rem 0; }
+</style>
+</head>
+<body>
+<header><h2><a href="/">{{ config.title }}</a></h2></header>
+<main>
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>
