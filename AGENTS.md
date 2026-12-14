@@ -173,6 +173,8 @@ shutdown signal.
 - **The path must be absolute.** init uses `execv` and does not search `PATH`.
 - **There is no shell and no quoting.** Arguments split on whitespace, with no
   variable expansion or redirection.
+- **Comments are whole lines only.** A `#` after the first word is not a
+  comment: it and the rest of the line are passed as arguments.
 - **Limits:** 16 entries, 32 arguments per entry, 511 characters per line.
 - **Environment:** programs get `PATH`, `HOME=/`, `TERM=linux`, and any kernel
   command line parameters the kernel passes on, such as `ip=`. To set others, go

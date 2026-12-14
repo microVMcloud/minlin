@@ -123,7 +123,7 @@ static void setup_network(void) {
 		if (sethostname(host, strlen(host)) < 0)
 			perror("sethostname");
 		else
-			fprintf(stderr, "hostname %s\n", host);
+			fprintf(stderr, "hostname: %s\n", host);
 	}
 
 	if (!client) {
@@ -358,7 +358,7 @@ static int read_conf(void) {
 		lineno++;
 		char *p = line, *tok;
 		int argc = 0;
-		struct service *svc = &services[nservices];
+		struct service tmp = {0}, *svc = &tmp;
 
 		while ((tok = strsep(&p, " \t\r\n"))) {
 			if (!*tok)
@@ -392,10 +392,12 @@ static int read_conf(void) {
 		}
 		memmove(svc->argv, svc->argv + 1, argc * sizeof(svc->argv[0]));
 
-		if (++nservices == MAX_SERVICES) {
-			fprintf(stderr, INIT_CONF ": only %d entries supported\n", MAX_SERVICES);
+		if (nservices == MAX_SERVICES) {
+			fprintf(stderr, INIT_CONF ":%d: only %d entries supported, ignoring the rest\n",
+				lineno, MAX_SERVICES);
 			break;
 		}
+		services[nservices++] = tmp;
 	}
 	fclose(f);
 	return 0;
@@ -521,7 +523,7 @@ static void stop_all(void) {
 			break;
 		next_signal(&left);
 	}
-	//fprintf(stderr, "init: sending SIGKILL to remaining processes\n");
+	fprintf(stderr, "init: sending SIGKILL to remaining processes\n");
 	kill(-1, SIGKILL);
 	while (wait(NULL) > 0)
 		;
@@ -570,6 +572,7 @@ int main(void) {
 	mount(NULL, "/", NULL, MS_REMOUNT | MS_RDONLY, NULL);
 	fprintf(stderr, "========================================\nminlin - MINimal LINux - done!\n========================================\n");
 	fflush(stderr);
+
 	/* No ACPI power-off in a microVM; the VMM exits on reboot instead. */
 	reboot(RB_AUTOBOOT);
 	return 0;
