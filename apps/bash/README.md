@@ -13,7 +13,7 @@ On the host:
 
 - bash, and util-linux for `setsid`.
 - busybox (`busybox-static`).
-- curl, and `ca-certificates` for its CA roots.
+- curl and wget, and `ca-certificates` for their CA roots.
 - What minlin itself needs (see the top-level README).
 
 ## Build and boot
@@ -43,17 +43,19 @@ Apart from bash's builtins, the commands come from the host's busybox.
 `install.sh` copies the one binary to `/usr/bin/busybox` and links every
 applet it was built with (`busybox --list`) to it, so the disk has whatever
 the host's busybox has: `ls`, `cat`, `cp`, `grep`, `sed`, `awk`, `find`,
-`tar`, `ps`, `top`, `free`, `df`, `vi`, `less`, `stty`, `ip`, `wget`, ...
+`tar`, `ps`, `top`, `free`, `df`, `vi`, `less`, `stty`, `ip`, ...
 Debian/Ubuntu's `busybox-static` (about 2MB) needs no shared libraries.
 
-`curl` is the host's, with its shared libraries and the CA bundle for
-`https://`. The guest only has outbound internet under QEMU if the VM boots
+`curl` and GNU `wget` are the host's, with their shared libraries and the CA
+bundle for `https://`. GNU `wget` replaces busybox's, which doesn't check
+certificates and fails the TLS handshake with some servers
+(`TLS error from peer (alert code 20): bad MAC`). The guest only has outbound internet under QEMU if the VM boots
 with `HOSTFWD` or `SSHFWD`, even if nothing listens on the forwarded port:
 
     HOSTFWD=8080 ./boot-qemu.sh
 
 A command already on the disk when the links are made keeps its real
-version: `bash` and util-linux `setsid` (busybox's has no `-w`). For any
+version: `bash`, util-linux `setsid` and GNU `wget` (busybox's has no `-w`). For any
 other command you want the host's version of instead, `install_binary` it
 before the busybox loop in `install.sh`.
 
@@ -96,9 +98,10 @@ failed on a longer command.
 ## Memory
 
 The disk holds 27MB (`du -sh linux-src/rootfs`): bash and its libraries, setsid,
-busybox, nano, and curl, whose libraries are about 20MB of that. The default
+busybox, nano, curl and wget, whose libraries are about 20MB of that. The default
 32MB of RAM is plenty: with bash at its prompt, `free` reports about 19MB
-available, and an `https://` fetch works.
+available, and an `https://` fetch works. On kernel 7.3.9, GNU `wget` fetched
+`https://ifconfig.me` at 32MB, with 19MB still available afterwards.
 
 ## What's on the disk
 
@@ -107,14 +110,15 @@ available, and an `https://` fetch works.
 | `/usr/bin/bash` | the host's bash |
 | `/usr/bin/setsid` | gives bash the console as its controlling terminal |
 | `/usr/bin/curl` | the host's curl |
+| `/usr/bin/wget` | the host's GNU wget |
 | `/usr/bin/nano` | the host's nano, an editor besides busybox's `vi` |
 | `/usr/bin/busybox` | the everyday commands |
 | `/usr/bin/*` | links to busybox, one per applet |
 | `/etc/init.conf` | starts bash on the console |
 | `/etc/bash.bashrc`, `/etc/profile` | the prompt |
 | `/etc/passwd` | `root`, so the prompt can show a user name |
-| `/etc/resolv.conf` | DNS via 1.1.1.1 and 8.8.8.8, for `curl` and the like by name |
-| `/etc/ssl/certs/ca-certificates.crt` | CA roots for `curl` |
+| `/etc/resolv.conf` | DNS via 1.1.1.1 and 8.8.8.8, for `curl`, `wget` and the like by name |
+| `/etc/ssl/certs/ca-certificates.crt` | CA roots for `curl` and `wget` |
 | `/usr/share/terminfo/l/linux` | the console's terminfo entry |
 | `/lib64/`, `/usr/lib/x86_64-linux-gnu/` | shared libraries the programs need |
 

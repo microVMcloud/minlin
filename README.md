@@ -153,7 +153,7 @@ obtained there. A local boot did confirm that DNS, the CA bundle and ACME
 account registration work on the minimal kernel.
 
 Set `CADDY_SSH=1` to also run OpenSSH, set up as in [apps/sshd](apps/sshd/README.md),
-so you can log in as root and update the site. It adds bash, busybox, curl and
+so you can log in as root and update the site. It adds bash, busybox, curl, wget and
 the ssh client, and grows the disk to 256M. `SSH_AUTHORIZED_KEYS` names the
 public key file to log in with. Leave it unset when the platform adds the key at
 deploy time, as microVM Cloud does: `/root/.ssh/authorized_keys` is then empty.
@@ -211,7 +211,7 @@ the `linux` terminfo entry it draws with (the kernel starts init with
 `apps/bash` runs an interactive `bash` on the serial console, with a
 `user@host:dir` prompt (set in `/etc/bash.bashrc`) and the host's static
 busybox for the everyday commands (`ls`, `cat`, `grep`, `sed`, `awk`, `ps`,
-`free`, `df`, `vi`, ...), one link per applet, plus the host's `curl` and `nano`. init
+`free`, `df`, `vi`, ...), one link per applet, plus the host's `curl`, GNU `wget` and `nano`. init
 starts programs with no controlling terminal, so it goes through util-linux
 `setsid -c` to make the console bash's controlling tty; that gives job control
 and a working Ctrl-C.

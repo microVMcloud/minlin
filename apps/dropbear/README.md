@@ -15,7 +15,7 @@ On the host:
   VM gets whatever version the host has.
 - Optionally `/usr/lib/sftp-server` (openssh-sftp-server), for `sftp` and
   `scp`. Without it the build warns and those don't work.
-- bash, util-linux, busybox and curl, for the login shell (see `apps/bash`), plus what
+- bash, util-linux, busybox, curl and wget, for the login shell (see `apps/bash`), plus what
   minlin itself needs (see the top-level README).
 - A public key to log in with. Password logins are off.
 

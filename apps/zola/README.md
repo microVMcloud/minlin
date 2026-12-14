@@ -166,7 +166,7 @@ On the host the build peaks at 12MB resident.
 | `/etc/ssl/certs/ca-certificates.crt` | the host. Zola sets up an HTTPS client on every build, and panics with `No CA certificates were loaded from the system` without it |
 | `/usr/sbin/lighttpd`, `mod_h2`, `mod_accesslog` | the host, with their libraries |
 | `/etc/lighttpd/lighttpd.conf` | `rootfs/`. Serves `/var/www`, logs requests to the console, and serves Zola's `404.html` with a 404 status |
-| `/usr/sbin/sshd`, `ssh`, bash, busybox, curl, nano | the host, through `apps/sshd/install.sh` (left out by `ZOLA_SSH=0`) |
+| `/usr/sbin/sshd`, `ssh`, bash, busybox, curl, wget, nano | the host, through `apps/sshd/install.sh` (left out by `ZOLA_SSH=0`) |
 | `/etc/passwd`, `group`, `resolv.conf`, `ssh/sshd_config` | `apps/sshd/rootfs/` |
 
 With SSH, the files come to 78MB of the 256M disk, which leaves about 128MB
